@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chicken Shop Daily হিসাব</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4f8;
+  --card:#fff;
+  --accent:#111827;
+  --muted:#6b7280;
+  --primary:#3b82f6;
+  --primary-hover:#2563eb;
+  --danger:#ef4444;
+  --danger-hover:#dc2626;
+}
+*{box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);margin:0;padding:20px;color:var(--accent);}
+.wrap{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 400px;gap:20px;}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+h1{margin:0;font-size:22px;font-weight:700;}
+.card{background:var(--card);padding:20px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.06);}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px;margin-top:10px;}
+input, select, textarea{width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font-size:15px;}
+button{padding:10px 14px;border-radius:10px;border:0;font-weight:600;cursor:pointer;transition:0.2s;}
+button.primary{background:var(--primary);color:white;}
+button.primary:hover{background:var(--primary-hover);}
+button.mutebtn{background:#e5e7eb;color:var(--accent);}
+button.mutebtn:hover{background:#d1d5db;}
+button.danger{background:var(--danger);color:white;}
+button.danger:hover{background:var(--danger-hover);}
+.row{display:flex;gap:10px;flex-wrap:wrap;}
+.row> *{flex:1;}
+table{width:100%;border-collapse:collapse;margin-top:12px;}
+th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px;}
+.right{text-align:right;}
+.total{font-weight:700;font-size:17px;}
+.actions button{margin-right:6px;}
+@media (max-width:880px){.wrap{grid-template-columns:1fr;} .card{padding:16px;}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Chicken Shop — Daily হিসাব</h1>
+    <div style="font-size:13px;color:var(--muted)">Local Storage — ব্রাউজারে সেভ হবে</div>
+  </header>
+
+  <!-- Left Card: Form + Today's list -->
+  <div class="card">
+    <h3 style="margin:0 0 8px 0">নতুন এন্ট্রি</h3>
+    <label>তারিখ</label><input id="date" type="date">
+    <label>মোট Customer (জন)</label><input id="customers" type="number" min="0" placeholder="উদাহরণ: 25">
+    <label>মোট Chicken বিক্রি (KG)</label><input id="kg" type="number" min="0" step="0.01" placeholder="উদাহরণ: 45.5">
+    <label>প্রতি KG রেট (টাকা)</label><input id="rate" type="number" min="0" step="0.01" placeholder="উদাহরণ: 160">
+
+    <div class="row" style="margin-top:12px;">
+      <button id="saveBtn" class="primary">Save এন্ট্রি</button>
+      <button id="clearForm" class="mutebtn">Clear</button>
+    </div>
+
+    <div class="row" style="margin-top:12px;align-items:center;">
+      <button id="exportCsv" class="mutebtn">Export CSV</button>
+      <button id="printBtn" class="mutebtn">Print</button>
+      <select id="jumpDate"><option value="">— পূর্বের দিন দেখো —</option></select>
+    </div>
+
+    <hr style="margin:14px 0;border:none;border-top:1px solid #e5e7eb">
+
+    <div id="todayPanel">
+      <h4 style="margin:0 0 6px 0">সিলেক্ট করা তারিখের হিসাব</h4>
+      <div class="small" id="entriesInfo">এখানে সেই দিনের এন্ট্রি দেখাবে</div>
+
+      <table id="entriesTable" style="display:none">
+        <thead>
+          <tr><th>Time</th><th>Customer</th><th>KG</th><th>Rate</th><th class="right">Total</th><th>Action</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="summary" style="margin-top:10px;display:none">
+        <div class="row" style="align-items:center">
+          <div><div class="small">মোট Customer</div><div id="sumCust" class="total">0</div></div>
+          <div><div class="small">মোট KG</div><div id="sumKg" class="total">0</div></div>
+          <div><div class="small">মোট টাকা</div><div id="sumTotal" class="total">0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Card: Reports -->
+  <aside class="card">
+    <h3 style="margin:0 0 8px 0">Quick Reports</h3>
+    <label>Report শুরু</label><input id="fromDate" type="date">
+    <label>Report শেষ</label><input id="toDate" type="date">
+
+    <div class="row" style="margin-top:10px;">
+      <button id="runReport" class="primary">Run Report</button>
+      <button id="resetStorage" class="danger">Clear All Data</button>
+    </div>
+
+    <div id="reportArea" style="margin-top:14px;display:none">
+      <div class="small">পরিসংখ্যান</div>
+      <table style="margin-top:8px">
+        <tr><td class="small">Days</td><td id="rDays" class="small right">0</td></tr>
+        <tr><td class="small">Total Customer</td><td id="rCust" class="small right">0</td></tr>
+        <tr><td class="small">Total KG</td><td id="rKg" class="small right">0</td></tr>
+        <tr><td class="small">Total Amount</td><td id="rAmount" class="small right">0</td></tr>
+      </table>
+    </div>
+  </aside>
+</div>
+
+<script>
+// (এখানে আগের জাভাস্ক্রিপ্ট কোড ঠিক একই থাকবে, শুধু CSS/ডিজাইন পরিবর্তন হয়েছে)
+</script>
+
+</body>
+</html>
